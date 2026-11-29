@@ -5,7 +5,9 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1.0">
 <title>SMEarnBDbot</title>
+
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <style>
 *{box-sizing:border-box}
@@ -31,7 +33,7 @@ body{
  border-radius:24px;
  margin-top:25px;
 }
-.balance .money{font-size:45px;font-weight:bold;margin:20px}
+.money{font-size:45px;font-weight:bold;margin:20px}
 .card{
  background:white;
  padding:22px;
@@ -57,7 +59,6 @@ body{
  font-weight:bold;
  cursor:pointer;
 }
-.dash-btn:active{background:#e87500}
 .page{display:none}
 .page.active{display:block}
 .ref-link{
@@ -66,7 +67,7 @@ body{
  border-radius:16px;
  padding:18px;
  margin-top:25px;
- font-size:17px;
+ font-size:16px;
  overflow-wrap:anywhere;
 }
 .copy-btn{
@@ -79,9 +80,7 @@ body{
  font-size:19px;
  font-weight:bold;
  margin-top:15px;
- cursor:pointer;
 }
-.copy-btn:active{background:#db6e00}
 .back-btn{
  background:#777;
  color:white;
@@ -91,11 +90,7 @@ body{
  margin-top:15px;
  font-size:16px;
 }
-.message{
- color:#168b37;
- font-weight:bold;
- margin-top:15px;
-}
+.message{font-weight:bold;margin-top:15px}
 .footer{
  text-align:center;
  color:#999;
@@ -117,30 +112,28 @@ input{
 <body>
 <div class="wrap">
 
-<!-- HEADER -->
 <section class="hero">
  <h1>🟠 SMEarnBD</h1>
  <div class="sub">Telegram Earning Platform</div>
 </section>
 
-<!-- BALANCE -->
 <section class="balance">
  <div style="font-size:22px">💰 My Balance</div>
  <div class="money">৳ <span id="balance">0.00</span></div>
  <div style="font-size:20px">Available Balance</div>
 </section>
 
-<!-- ACCOUNT -->
 <section class="card account">
  <div class="title">👤 My Account</div>
- <p>Name: <span id="name">User</span></p>
+ <p>Name: <span id="name">Loading...</span></p>
  <p>User ID: <span id="userId">Loading...</span></p>
+ <p id="connectionStatus" style="font-size:15px;color:#777">
+ সংযোগ পরীক্ষা হচ্ছে...
+ </p>
 </section>
 
-<!-- DASHBOARD -->
 <section class="card" id="dashboard">
  <div class="title">📱 Dashboard</div>
-
  <div class="dashboard">
   <button class="dash-btn" onclick="showPage('home')">🏠 Home</button>
   <button class="dash-btn" onclick="showPage('tasks')">📋 Daily Tasks</button>
@@ -151,7 +144,6 @@ input{
  </div>
 </section>
 
-<!-- HOME -->
 <section class="card page active" id="home">
  <div class="title">🏠 Welcome to SMEarnBD</div>
  <p class="notice">
@@ -160,65 +152,70 @@ input{
  </p>
 </section>
 
-<!-- TASKS -->
 <section class="card page" id="tasks">
  <div class="title">📋 Daily Tasks</div>
- <p class="notice">আজকের কাজগুলো এখানে দেখতে পারবেন।</p>
- <p>Daily Tasks এখনো চালু করা হয়নি।</p>
+ <p class="notice">Daily Tasks এখনো চালু করা হয়নি।</p>
 </section>
 
-<!-- REFERRAL -->
 <section class="card page" id="referral">
  <div class="title">👥 Referral System</div>
-
  <p style="font-size:20px">আপনার Referral Link:</p>
-
- <div class="ref-link" id="refLink">
- Loading...
- </div>
-
- <button class="copy-btn" id="copyButton"
- onclick="copyReferral()">
+ <div class="ref-link" id="refLink">Loading...</div>
+ <button class="copy-btn" onclick="copyReferral()">
  📋 Copy Referral Link
  </button>
-
  <div class="message" id="copyMessage"></div>
-
  <div id="manualCopy" class="hidden">
-  <p>লিংকটি কপি করতে নিচের ঘরে চাপ দিয়ে Select All করে Copy করুন:</p>
+  <p>নিচের লিংকটি কপি করুন:</p>
   <input id="manualLink" readonly>
  </div>
-
- <p class="notice">
- বন্ধুদের আপনার লিংক দিয়ে Invite করুন।
- </p>
+ <p class="notice">বন্ধুদের আপনার লিংক দিয়ে Invite করুন।</p>
 </section>
 
-<!-- WITHDRAW -->
 <section class="card page" id="withdraw">
  <div class="title">💸 Withdraw</div>
  <p class="notice">Withdraw ব্যবস্থা এখনো চালু করা হয়নি।</p>
 </section>
 
-<!-- PROFILE -->
 <section class="card page" id="profile">
  <div class="title">👤 My Profile</div>
  <p>Name: <span id="profileName">User</span></p>
  <p>User ID: <span id="profileId">Loading...</span></p>
 </section>
 
-<!-- BONUS -->
 <section class="card page" id="bonus">
  <div class="title">🎁 Bonus</div>
  <p class="notice">Bonus সেকশন শিগগিরই চালু হবে।</p>
 </section>
 
 <div class="footer">SMEarnBD © 2026</div>
-
 </div>
 
 <script>
+
+// ==================================
+// SUPABASE SETTINGS
+// ==================================
+
+const SUPABASE_URL =
+"https://feemtekgtrwmtbxqvxem.supabase.co";
+
+const SUPABASE_KEY =
+"sb_publishable_DQ1nB2ldI0o8j6OAmzvXGg_Nm0kMzd1";
+
+// ==================================
+// SUPABASE CONNECTION
+// ==================================
+
+const db = window.supabase.createClient(
+ SUPABASE_URL,
+ SUPABASE_KEY
+);
+
+// ==================================
 // TELEGRAM CONNECTION
+// ==================================
+
 const tg = window.Telegram?.WebApp;
 
 if(tg){
@@ -226,14 +223,18 @@ if(tg){
  tg.expand();
 }
 
-// USER INFORMATION
 const user = tg?.initDataUnsafe?.user || {};
 
 const userId = user.id ? String(user.id) : "";
+
 const firstName = user.first_name || "User";
 const lastName = user.last_name || "";
 
 const fullName = (firstName + " " + lastName).trim();
+
+// ==================================
+// SHOW USER INFORMATION
+// ==================================
 
 document.getElementById("name").textContent = fullName;
 document.getElementById("userId").textContent =
@@ -243,17 +244,46 @@ document.getElementById("profileName").textContent = fullName;
 document.getElementById("profileId").textContent =
  userId || "Telegram থেকে খুলুন";
 
-// REFERRAL LINK
+// ==================================
+// REFERRAL INFORMATION
+// ==================================
+
 const botUsername = "SMEarnBDbot";
+
+const startParam = tg?.initDataUnsafe?.start_param || "";
+
+const urlParams = new URLSearchParams(location.search);
+
+const urlRef = urlParams.get("ref") || "";
+
+let referrerId = null;
+
+if(startParam.startsWith("ref_")){
+ referrerId = startParam.substring(4);
+}else if(urlRef){
+ referrerId = urlRef;
+}
+
+if(referrerId === userId){
+ referrerId = null;
+}
+
 const referralCode = userId || "demo";
 
 const referralLink =
- `https://t.me/${botUsername}?start=ref_${referralCode}`;
+ "https://t.me/" + botUsername +
+ "?start=ref_" + referralCode;
 
-document.getElementById("refLink").textContent = referralLink;
-document.getElementById("manualLink").value = referralLink;
+document.getElementById("refLink").textContent =
+ referralLink;
 
+document.getElementById("manualLink").value =
+ referralLink;
+
+// ==================================
 // PAGE NAVIGATION
+// ==================================
+
 function showPage(pageName){
 
  document.querySelectorAll(".page").forEach(page=>{
@@ -264,78 +294,34 @@ function showPage(pageName){
 
  if(page){
   page.classList.add("active");
-  page.scrollIntoView({behavior:"smooth",block:"start"});
+  page.scrollIntoView({
+   behavior:"smooth",
+   block:"start"
+  });
  }
 }
 
-// COPY FALLBACK METHOD
-function fallbackCopy(text){
+// ==================================
+// COPY REFERRAL
+// ==================================
 
- const textarea = document.createElement("textarea");
-
- textarea.value = text;
- textarea.setAttribute("readonly","");
- textarea.style.position = "fixed";
- textarea.style.left = "-9999px";
- textarea.style.top = "0";
-
- document.body.appendChild(textarea);
-
- textarea.focus();
- textarea.select();
- textarea.setSelectionRange(0,text.length);
-
- let success = false;
-
- try{
-  success = document.execCommand("copy");
- }catch(error){
-  success = false;
- }
-
- document.body.removeChild(textarea);
-
- return success;
-}
-
-// COPY REFERRAL LINK
 async function copyReferral(){
 
- const message = document.getElementById("copyMessage");
- const manual = document.getElementById("manualCopy");
+ const message =
+ document.getElementById("copyMessage");
 
- const button = document.getElementById("copyButton");
+ const manual =
+ document.getElementById("manualCopy");
 
  message.textContent = "";
  manual.classList.add("hidden");
 
- button.disabled = true;
- button.textContent = "কপি হচ্ছে...";
-
- let copied = false;
-
- // METHOD 1: CLIPBOARD API
  try{
-  if(navigator.clipboard && window.isSecureContext){
-   await navigator.clipboard.writeText(referralLink);
-   copied = true;
-  }
- }catch(error){
-  copied = false;
- }
-
- // METHOD 2: TEXTAREA FALLBACK
- if(!copied){
-  copied = fallbackCopy(referralLink);
- }
-
- // RESULT
- if(copied){
-  message.textContent = "✅ Referral Link সফলভাবে কপি হয়েছে!";
-  button.textContent = "✅ Link Copied";
- }else{
+  await navigator.clipboard.writeText(referralLink);
+  message.style.color = "#168b37";
   message.textContent =
-   "কপি করা যায়নি। নিচের লিংকটি হাতে কপি করুন।";
+   "✅ Referral Link সফলভাবে কপি হয়েছে!";
+ }catch(error){
 
   manual.classList.remove("hidden");
 
@@ -343,19 +329,89 @@ async function copyReferral(){
   input.focus();
   input.select();
 
-  button.textContent = "📋 Copy Referral Link";
+  message.style.color = "#c96c00";
+  message.textContent =
+   "নিচের লিংকটি Select All করে Copy করুন।";
  }
-
- button.disabled = false;
 }
 
-// BALANCE DISPLAY
-const balanceKey = "smearn_balance_" + (userId || "demo");
+// ==================================
+// CONNECT TELEGRAM WITH SUPABASE
+// ==================================
 
-const savedBalance = localStorage.getItem(balanceKey);
+async function connectUser(){
 
-document.getElementById("balance").textContent =
- Number(savedBalance || 0).toFixed(2);
+ const status =
+ document.getElementById("connectionStatus");
+
+ if(!userId){
+  status.style.color = "#cc6600";
+  status.textContent =
+   "Telegram Mini App থেকে খুলুন।";
+  return;
+ }
+
+ status.textContent = "Supabase সংযোগ হচ্ছে...";
+
+ try{
+
+  const {data,error} = await db.functions.invoke(
+   "hyper-responder",
+   {
+    body:{
+     user_id: Number(userId),
+     name: fullName,
+     referred_by: referrerId
+      ? Number(referrerId)
+      : null,
+
+     // Telegram পরিচয় যাচাইয়ের জন্য পাঠানো হচ্ছে।
+     // Edge Function-এ যাচাই যোগ করতে হবে।
+     init_data: tg?.initData || ""
+    }
+   }
+  );
+
+  if(error){
+   throw error;
+  }
+
+  if(data?.error){
+   throw new Error(data.error);
+  }
+
+  status.style.color = "#168b37";
+  status.textContent =
+   "✅ Supabase সংযোগ সফল হয়েছে!";
+
+  if(data.profile){
+
+   const amount = Number(data.profile.balance || 0);
+
+   document.getElementById("balance").textContent =
+    amount.toFixed(2);
+  }
+
+ }catch(error){
+
+  console.error("Supabase Error:",error);
+
+  status.style.color = "#d32f2f";
+  status.textContent =
+   "সংযোগ হয়নি। Supabase Function পরীক্ষা করুন।";
+ }
+}
+
+// ==================================
+// START CONNECTION
+// ==================================
+
+if(window.supabase){
+ connectUser();
+}else{
+ document.getElementById("connectionStatus").textContent =
+  "Supabase Library লোড হয়নি।";
+}
 
 </script>
 </body>
