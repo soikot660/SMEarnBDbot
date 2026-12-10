@@ -27,6 +27,7 @@ body{
  text-align:center;
  padding:35px 20px;
  border-radius:30px;
+ box-shadow:0 5px 18px #0002;
 }
 
 .hero h1{font-size:34px;margin:0}
@@ -36,12 +37,12 @@ body{
  background:linear-gradient(135deg,#ffad0a,#ff7a00);
  color:white;
  text-align:center;
- padding:35px 15px;
+ padding:28px 15px;
  border-radius:24px;
- margin-top:25px;
+ margin-top:20px;
 }
 
-.money{font-size:45px;font-weight:bold;margin:20px}
+.money{font-size:45px;font-weight:bold;margin:18px}
 
 .card{
  background:white;
@@ -52,18 +53,18 @@ body{
 }
 
 .title{
- font-size:24px;
+ font-size:23px;
  font-weight:bold;
  color:#c96c00;
 }
 
-.account p{font-size:19px}
+.account p{font-size:18px;overflow-wrap:anywhere}
 
 .dashboard{
  display:grid;
  grid-template-columns:1fr 1fr;
  gap:14px;
- margin-top:25px;
+ margin-top:20px;
 }
 
 .dash-btn{
@@ -71,8 +72,8 @@ body{
  color:white;
  border:0;
  border-radius:18px;
- padding:25px 5px;
- font-size:19px;
+ padding:23px 5px;
+ font-size:18px;
  font-weight:bold;
  cursor:pointer;
 }
@@ -85,19 +86,19 @@ body{
  border:2px solid #ddd;
  border-radius:16px;
  padding:18px;
- margin-top:25px;
- font-size:16px;
+ margin-top:20px;
+ font-size:15px;
  overflow-wrap:anywhere;
 }
 
 .copy-btn{
  width:100%;
- padding:19px;
+ padding:17px;
  border:0;
  border-radius:17px;
  background:#ff8500;
  color:white;
- font-size:19px;
+ font-size:18px;
  font-weight:bold;
  margin-top:15px;
  cursor:pointer;
@@ -113,13 +114,13 @@ body{
  font-size:16px;
 }
 
-.message{font-weight:bold;margin-top:15px}
+.message{font-weight:bold;margin-top:15px;line-height:1.6}
 
 .footer{
  text-align:center;
  color:#999;
- margin:55px 0 20px;
- font-size:18px;
+ margin:45px 0 20px;
+ font-size:16px;
 }
 
 .notice{font-size:17px;line-height:1.7}
@@ -156,48 +157,64 @@ input,select{
  padding:15px;
  margin-top:18px;
  line-height:1.8;
+ overflow-wrap:anywhere;
 }
 
 button:disabled{
  opacity:.6;
  cursor:not-allowed;
 }
+
+.small{
+ color:#777;
+ font-size:14px;
+ line-height:1.6;
+}
+
 </style>
 </head>
 
 <body>
+
 <div class="wrap">
 
 <!-- HEADER -->
+
 <section class="hero">
- <h1>🟠 SMEarnBD</h1>
+ <h1>🟠 SMEarnBDbot</h1>
  <div class="sub">Telegram Earning Platform</div>
 </section>
 
 <!-- BALANCE -->
+
 <section class="balance">
  <div style="font-size:22px">💰 My Balance</div>
  <div class="money">
   ৳ <span id="balance">0.00</span>
  </div>
- <div style="font-size:20px">Available Balance</div>
+ <div style="font-size:18px">Available Balance</div>
 </section>
 
 <!-- ACCOUNT -->
+
 <section class="card account">
  <div class="title">👤 My Account</div>
+
  <p>Name: <span id="name">Loading...</span></p>
  <p>User ID: <span id="userId">Loading...</span></p>
- <p id="connectionStatus" style="font-size:15px;color:#777">
+
+ <p id="connectionStatus" class="small">
   সংযোগ পরীক্ষা হচ্ছে...
  </p>
 </section>
 
 <!-- DASHBOARD -->
+
 <section class="card" id="dashboard">
  <div class="title">📱 Dashboard</div>
 
  <div class="dashboard">
+
   <button class="dash-btn" onclick="showPage('home')">
    🏠 Home
   </button>
@@ -221,32 +238,42 @@ button:disabled{
   <button class="dash-btn" onclick="showPage('bonus')">
    🎁 Bonus
   </button>
+
  </div>
 </section>
 
 <!-- HOME -->
+
 <section class="card page active" id="home">
+
  <div class="title">🏠 Welcome to SMEarnBD</div>
 
  <p class="notice">
   SMEarnBDbot-এ আপনাকে স্বাগতম।<br><br>
   আমাদের প্ল্যাটফর্মে কাজ করুন এবং বন্ধুদের Invite করুন।
  </p>
+
 </section>
 
 <!-- TASKS -->
+
 <section class="card page" id="tasks">
+
  <div class="title">📋 Daily Tasks</div>
+
  <p class="notice">
   Daily Tasks এখনো চালু করা হয়নি।
  </p>
+
 </section>
 
 <!-- REFERRAL -->
+
 <section class="card page" id="referral">
+
  <div class="title">👥 Referral System</div>
 
- <p style="font-size:20px">
+ <p style="font-size:18px">
   আপনার Referral Link:
  </p>
 
@@ -261,25 +288,35 @@ button:disabled{
  <div class="message" id="copyMessage"></div>
 
  <div id="manualCopy" class="hidden">
+
   <p>নিচের লিংকটি কপি করুন:</p>
+
   <input id="manualLink" readonly>
+
  </div>
 
  <p class="notice">
   বন্ধুদের আপনার লিংক দিয়ে Invite করুন।
  </p>
+
 </section>
 
 <!-- WITHDRAW -->
+
 <section class="card page" id="withdraw">
 
  <div class="title">💸 Withdraw</div>
 
  <div class="withdraw-info">
+
   <b>Withdraw নিয়ম:</b><br>
+
   সর্বনিম্ন Withdraw: ৳১০০<br>
-  পেমেন্ট: bKash, Nagad ও Rocket<br>
-  Admin আবেদন যাচাই করবেন।
+
+  পেমেন্ট মাধ্যম: bKash, Nagad ও Rocket<br>
+
+  আবেদন Admin যাচাই করবেন।
+
  </div>
 
  <label class="field-label">
@@ -292,6 +329,7 @@ button:disabled{
   placeholder="টাকার পরিমাণ লিখুন"
   min="100"
   step="1"
+  inputmode="numeric"
  >
 
  <label class="field-label">
@@ -299,10 +337,15 @@ button:disabled{
  </label>
 
  <select id="withdrawMethod">
-  <option value="">পেমেন্ট মাধ্যম নির্বাচন করুন</option>
+
+  <option value="">
+   পেমেন্ট মাধ্যম নির্বাচন করুন
+  </option>
+
   <option value="bKash">bKash</option>
   <option value="Nagad">Nagad</option>
   <option value="Rocket">Rocket</option>
+
  </select>
 
  <label class="field-label">
@@ -310,7 +353,7 @@ button:disabled{
  </label>
 
  <input
-  type="text"
+  type="tel"
   id="withdrawAccount"
   placeholder="যে নম্বরে টাকা নিতে চান"
  >
@@ -326,29 +369,39 @@ button:disabled{
  <div class="message" id="withdrawMessage"></div>
 
  <div class="status-box">
-  **আবেদনের অবস্থা**
+
+  <b>📋 আবেদনের অবস্থা</b>
+
   <p id="withdrawStatus">
    এখনো কোনো নতুন আবেদন করা হয়নি।
   </p>
+
  </div>
 
 </section>
 
 <!-- PROFILE -->
+
 <section class="card page" id="profile">
+
  <div class="title">👤 My Profile</div>
 
  <p>Name: <span id="profileName">User</span></p>
+
  <p>User ID: <span id="profileId">Loading...</span></p>
+
 </section>
 
 <!-- BONUS -->
+
 <section class="card page" id="bonus">
+
  <div class="title">🎁 Bonus</div>
 
  <p class="notice">
   Bonus সেকশন শিগগিরই চালু হবে।
  </p>
+
 </section>
 
 <div class="footer">
@@ -382,12 +435,16 @@ const db = window.supabase.createClient(
 // TELEGRAM CONNECTION
 // ==================================
 
-const tg = window.Telegram?.WebApp;
+const tg = window.Telegram?.WebApp || null;
 
 if(tg){
  tg.ready();
  tg.expand();
 }
+
+// ==================================
+// USER INFORMATION
+// ==================================
 
 const user = tg?.initDataUnsafe?.user || {};
 
@@ -398,10 +455,6 @@ const lastName = user.last_name || "";
 
 const fullName =
  (firstName + " " + lastName).trim();
-
-// ==================================
-// USER INFORMATION
-// ==================================
 
 document.getElementById("name").textContent =
  fullName;
@@ -416,7 +469,7 @@ document.getElementById("profileId").textContent =
  userId || "Telegram থেকে খুলুন";
 
 // ==================================
-// REFERRAL INFORMATION
+// REFERRAL
 // ==================================
 
 const botUsername = "SMEarnBDbot";
@@ -424,18 +477,12 @@ const botUsername = "SMEarnBDbot";
 const startParam =
  tg?.initDataUnsafe?.start_param || "";
 
-const urlParams =
- new URLSearchParams(location.search);
-
-const urlRef =
- urlParams.get("ref") || "";
-
 let referrerId = null;
 
 if(startParam.startsWith("ref_")){
+
  referrerId = startParam.substring(4);
-}else if(urlRef){
- referrerId = urlRef;
+
 }
 
 if(referrerId === userId){
@@ -467,13 +514,16 @@ function showPage(pageName){
  const page = document.getElementById(pageName);
 
  if(page){
+
   page.classList.add("active");
 
   page.scrollIntoView({
    behavior:"smooth",
    block:"start"
   });
+
  }
+
 }
 
 // ==================================
@@ -489,9 +539,14 @@ async function copyReferral(){
  document.getElementById("manualCopy");
 
  message.textContent = "";
+
  manual.classList.add("hidden");
 
  try{
+
+  if(!navigator.clipboard){
+   throw new Error("Clipboard unavailable");
+  }
 
   await navigator.clipboard.writeText(referralLink);
 
@@ -514,7 +569,9 @@ async function copyReferral(){
 
   message.textContent =
    "নিচের লিংকটি Select All করে Copy করুন।";
+
  }
+
 }
 
 // ==================================
@@ -529,11 +586,13 @@ function updateBalance(amount){
 
   document.getElementById("balance").textContent =
    value.toFixed(2);
+
  }
+
 }
 
 // ==================================
-// CONNECT TELEGRAM WITH SUPABASE
+// CONNECT USER WITH SUPABASE
 // ==================================
 
 async function connectUser(){
@@ -541,14 +600,15 @@ async function connectUser(){
  const status =
  document.getElementById("connectionStatus");
 
- if(!userId){
+ if(!userId || !tg?.initData){
 
   status.style.color = "#cc6600";
 
   status.textContent =
-   "Telegram Mini App থেকে খুলুন।";
+   "Telegram Mini App থেকে অ্যাপ খুলুন।";
 
   return;
+
  }
 
  status.textContent =
@@ -560,14 +620,14 @@ async function connectUser(){
    "hyper-responder",
    {
     body:{
-     user_id: Number(userId),
-     name: fullName,
+     user_id:Number(userId),
+     name:fullName,
 
-     referred_by: referrerId
+     referred_by:referrerId
       ? Number(referrerId)
       : null,
 
-     init_data: tg?.initData || ""
+     init_data:tg.initData
     }
    }
   );
@@ -583,21 +643,27 @@ async function connectUser(){
   status.textContent =
    "✅ Supabase সংযোগ সফল হয়েছে!";
 
-  if(data?.profile){
+  if(data?.profile?.balance !== undefined){
 
-   updateBalance(data.profile.balance || 0);
+   updateBalance(data.profile.balance);
+
+  }else if(data?.balance !== undefined){
+
+   updateBalance(data.balance);
 
   }
 
  }catch(error){
 
-  console.error("Supabase Error:",error);
+  console.error("Connection error:",error);
 
   status.style.color = "#d32f2f";
 
   status.textContent =
    "সংযোগ হয়নি। Supabase Function পরীক্ষা করুন।";
+
  }
+
 }
 
 // ==================================
@@ -625,9 +691,10 @@ async function submitWithdraw(){
  document.getElementById("withdrawAccount").value.trim();
 
  message.textContent = "";
+
  message.style.color = "#d32f2f";
 
- // CHECK USER
+ // TELEGRAM CHECK
 
  if(!userId || !tg?.initData){
 
@@ -635,45 +702,32 @@ async function submitWithdraw(){
    "Telegram Mini App থেকে অ্যাপ খুলুন।";
 
   return;
+
  }
 
- // CHECK AMOUNT
+ // AMOUNT CHECK
 
- if(!Number.isFinite(amount) || amount < 100){
+ if(!Number.isSafeInteger(amount) || amount < 100){
 
   message.textContent =
-   "সর্বনিম্ন Withdraw ৳১০০।";
+   "সর্বনিম্ন Withdraw ৳১০০ এবং পূর্ণ সংখ্যা হতে হবে।";
 
   return;
+
  }
 
- if(!Number.isSafeInteger(amount)){
+ // PAYMENT METHOD CHECK
+
+ if(!["bKash","Nagad","Rocket"].includes(method)){
 
   message.textContent =
-   "পূর্ণ টাকার পরিমাণ লিখুন।";
+   "সঠিক পেমেন্ট মাধ্যম নির্বাচন করুন।";
 
   return;
+
  }
 
- // CHECK METHOD
-
- if(!method){
-
-  message.textContent =
-   "পেমেন্ট মাধ্যম নির্বাচন করুন।";
-
-  return;
- }
-
- // CHECK ACCOUNT
-
- if(!account){
-
-  message.textContent =
-   "আপনার পেমেন্ট নম্বর লিখুন।";
-
-  return;
- }
+ // ACCOUNT CHECK
 
  if(account.length < 8 || account.length > 100){
 
@@ -681,6 +735,7 @@ async function submitWithdraw(){
    "সঠিক পেমেন্ট নম্বর লিখুন।";
 
   return;
+
  }
 
  button.disabled = true;
@@ -699,20 +754,45 @@ async function submitWithdraw(){
    "request-withdrawal",
    {
     body:{
-     init_data: tg.initData,
-     amount: amount,
-     method: method,
-     account_number: account
+     init_data:tg.initData,
+     amount:amount,
+     method:method,
+     account_number:account
     }
    }
   );
 
-  if(error) throw error;
+  if(error){
 
-  if(!data || data.error){
+   let errorMessage = error.message;
+
+   try{
+
+    if(error.context){
+
+     const response = await error.context.json();
+
+     errorMessage =
+      response.error || errorMessage;
+
+    }
+
+   }catch(parseError){
+
+    console.log(parseError);
+
+   }
+
+   throw new Error(errorMessage);
+
+  }
+
+  if(!data || data.success !== true){
+
    throw new Error(
     data?.error || "Withdraw আবেদন সফল হয়নি।"
    );
+
   }
 
   message.style.color = "#168b37";
@@ -722,21 +802,25 @@ async function submitWithdraw(){
 
   status.textContent =
    "আবেদনের অবস্থা: " +
-   (data.status || "Pending");
+   (data.status || "pending");
 
-  // Update balance only from trusted server response
+  // SERVER BALANCE ONLY
 
   if(data.balance !== undefined){
+
    updateBalance(data.balance);
+
   }
 
   document.getElementById("withdrawAmount").value = "";
+
   document.getElementById("withdrawMethod").value = "";
+
   document.getElementById("withdrawAccount").value = "";
 
  }catch(error){
 
-  console.error("Withdraw Error:",error);
+  console.error("Withdraw error:",error);
 
   message.style.color = "#d32f2f";
 
@@ -749,19 +833,24 @@ async function submitWithdraw(){
 
   button.textContent =
    "💸 Withdraw আবেদন করুন";
+
  }
+
 }
 
 // ==================================
-// START CONNECTION
+// START APPLICATION
 // ==================================
 
 if(window.supabase){
+
  connectUser();
+
 }else{
 
  document.getElementById("connectionStatus").textContent =
   "Supabase Library লোড হয়নি।";
+
 }
 
 </script>
