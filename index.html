@@ -309,7 +309,6 @@ async function submitWithdraw(){
  button.textContent = "আবেদন পাঠানো হচ্ছে...";
 
  try{
-  // সঠিক Function URL slug: bright-function
   const {data,error} = await db.functions.invoke("bright-function",{
    body:{
     init_data:tg.initData,
@@ -407,7 +406,9 @@ async function loadAdminRequests(){
 
  try{
   const data = await adminCall({action:"list"});
-  const requests = data.withdrawals || [];
+
+  // Edge Function returns "requests", not "withdrawals"
+  const requests = Array.isArray(data.requests) ? data.requests : [];
 
   message.style.color = "#168b37";
   message.textContent = requests.length
@@ -422,6 +423,7 @@ async function loadAdminRequests(){
 
    details.textContent =
     "Request ID: " + item.id +
+    "\nUser Name: " + (item.user_name || item.name || "নাম পাওয়া যায়নি") +
     "\nUser ID: " + item.user_id +
     "\nAmount: ৳" + item.amount +
     "\nMethod: " + item.method +
