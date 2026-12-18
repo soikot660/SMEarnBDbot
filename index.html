@@ -141,7 +141,6 @@ button:disabled{opacity:.6;cursor:not-allowed}
 <p class="notice">Bonus সেকশন শিগগিরই চালু হবে।</p>
 </section>
 
-<!-- ADMIN PANEL -->
 <section class="card page" id="admin">
 <div class="title">🔐 Admin Withdraw Panel</div>
 <p class="small">Admin পরিচয় সার্ভারে যাচাই করা হবে।</p>
@@ -291,7 +290,7 @@ async function submitWithdraw(){
  button.textContent = "আবেদন পাঠানো হচ্ছে...";
 
  try{
-  const {data,error} = await db.functions.invoke("request-withdrawali",{
+  const {data,error} = await db.functions.invoke("bright-function",{
    body:{
     init_data:tg.initData,
     amount:amount,
