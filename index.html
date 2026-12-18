@@ -28,7 +28,7 @@ body{margin:0;font-family:Arial,sans-serif;background:#fff1d7;color:#333}
 .ref-link{background:#f5f5f5;border:2px solid #ddd;border-radius:16px;padding:18px;margin-top:20px;font-size:15px;overflow-wrap:anywhere}
 .copy-btn{width:100%;padding:17px;border:0;border-radius:17px;background:#ff8500;color:white;font-size:18px;font-weight:bold;margin-top:15px;cursor:pointer}
 .back-btn{background:#777;color:white;border:0;padding:12px 20px;border-radius:12px;margin-top:15px;font-size:16px}
-.message{font-weight:bold;margin-top:15px;line-height:1.6}
+.message{font-weight:bold;margin-top:15px;line-height:1.6;overflow-wrap:anywhere}
 .footer{text-align:center;color:#999;margin:45px 0 20px;font-size:16px}
 .notice{font-size:17px;line-height:1.7}
 .hidden{display:none!important}
@@ -105,14 +105,17 @@ button:disabled{opacity:.6;cursor:not-allowed}
 
 <section class="card page" id="withdraw">
 <div class="title">💸 Withdraw</div>
+
 <div class="withdraw-info">
 <b>Withdraw নিয়ম:</b><br>
 সর্বনিম্ন Withdraw: ৳১০০<br>
 পেমেন্ট মাধ্যম: bKash, Nagad ও Rocket<br>
 আবেদন Admin যাচাই করবেন।
 </div>
+
 <label class="field-label">💰 টাকার পরিমাণ</label>
 <input type="number" id="withdrawAmount" placeholder="টাকার পরিমাণ লিখুন" min="100" step="1" inputmode="numeric">
+
 <label class="field-label">💳 পেমেন্ট মাধ্যম</label>
 <select id="withdrawMethod">
 <option value="">পেমেন্ট মাধ্যম নির্বাচন করুন</option>
@@ -120,10 +123,14 @@ button:disabled{opacity:.6;cursor:not-allowed}
 <option value="Nagad">Nagad</option>
 <option value="Rocket">Rocket</option>
 </select>
+
 <label class="field-label">📱 আপনার পেমেন্ট নম্বর</label>
 <input type="tel" id="withdrawAccount" placeholder="যে নম্বরে টাকা নিতে চান">
+
 <button class="copy-btn" id="withdrawButton" onclick="submitWithdraw()">💸 Withdraw আবেদন করুন</button>
+
 <div class="message" id="withdrawMessage"></div>
+
 <div class="status-box">
 <b>📋 আবেদনের অবস্থা</b>
 <p id="withdrawStatus">এখনো কোনো নতুন আবেদন করা হয়নি।</p>
@@ -206,6 +213,7 @@ async function copyReferral(){
  const manual = document.getElementById("manualCopy");
  message.textContent = "";
  manual.classList.add("hidden");
+
  try{
   if(!navigator.clipboard) throw new Error("Clipboard unavailable");
   await navigator.clipboard.writeText(referralLink);
@@ -230,12 +238,15 @@ function updateBalance(amount){
 
 async function connectUser(){
  const status = document.getElementById("connectionStatus");
+
  if(!userId || !tg?.initData){
   status.style.color = "#cc6600";
   status.textContent = "Telegram Mini App থেকে অ্যাপ খুলুন।";
   return;
  }
+
  status.textContent = "Supabase সংযোগ হচ্ছে...";
+
  try{
   const {data,error} = await db.functions.invoke("hyper-responder",{
    body:{
@@ -245,12 +256,16 @@ async function connectUser(){
     init_data:tg.initData
    }
   });
+
   if(error) throw error;
   if(data?.error) throw new Error(data.error);
+
   status.style.color = "#168b37";
   status.textContent = "✅ Supabase সংযোগ সফল হয়েছে!";
+
   if(data?.profile?.balance !== undefined) updateBalance(data.profile.balance);
   else if(data?.balance !== undefined) updateBalance(data.balance);
+
  }catch(error){
   console.error(error);
   status.style.color = "#d32f2f";
@@ -262,6 +277,7 @@ async function submitWithdraw(){
  const button = document.getElementById("withdrawButton");
  const message = document.getElementById("withdrawMessage");
  const status = document.getElementById("withdrawStatus");
+
  const amount = Number(document.getElementById("withdrawAmount").value);
  const method = document.getElementById("withdrawMethod").value;
  const account = document.getElementById("withdrawAccount").value.trim();
@@ -273,14 +289,17 @@ async function submitWithdraw(){
   message.textContent = "Telegram Mini App থেকে অ্যাপ খুলুন।";
   return;
  }
+
  if(!Number.isSafeInteger(amount) || amount < 100){
   message.textContent = "সর্বনিম্ন Withdraw ৳১০০ এবং পূর্ণ সংখ্যা হতে হবে।";
   return;
  }
+
  if(!["bKash","Nagad","Rocket"].includes(method)){
   message.textContent = "সঠিক পেমেন্ট মাধ্যম নির্বাচন করুন।";
   return;
  }
+
  if(account.length < 8 || account.length > 100){
   message.textContent = "সঠিক পেমেন্ট নম্বর লিখুন।";
   return;
@@ -290,6 +309,7 @@ async function submitWithdraw(){
  button.textContent = "আবেদন পাঠানো হচ্ছে...";
 
  try{
+  // সঠিক Function URL slug: bright-function
   const {data,error} = await db.functions.invoke("bright-function",{
    body:{
     init_data:tg.initData,
@@ -301,12 +321,14 @@ async function submitWithdraw(){
 
   if(error){
    let errorMessage = error.message;
+
    try{
     if(error.context){
      const response = await error.context.json();
      errorMessage = response.error || errorMessage;
     }
    }catch(e){}
+
    throw new Error(errorMessage);
   }
 
@@ -316,6 +338,7 @@ async function submitWithdraw(){
 
   message.style.color = "#168b37";
   message.textContent = "✅ Withdraw আবেদন সফলভাবে পাঠানো হয়েছে!";
+
   status.textContent = "আবেদনের অবস্থা: " + (data.status || "pending");
 
   if(data.balance !== undefined) updateBalance(data.balance);
@@ -328,6 +351,7 @@ async function submitWithdraw(){
   console.error(error);
   message.style.color = "#d32f2f";
   message.textContent = error.message || "আবেদন সফল হয়নি। আবার চেষ্টা করুন।";
+
  }finally{
   button.disabled = false;
   button.textContent = "💸 Withdraw আবেদন করুন";
@@ -354,16 +378,19 @@ async function adminCall(body){
 
  if(error){
   let message = error.message;
+
   try{
    if(error.context){
     const result = await error.context.json();
     message = result.error || message;
    }
   }catch(e){}
+
   throw new Error(message);
  }
 
  if(data?.error) throw new Error(data.error);
+
  return data;
 }
 
@@ -374,6 +401,7 @@ async function loadAdminRequests(){
 
  message.style.color = "#c96c00";
  message.textContent = "Request লোড হচ্ছে...";
+
  container.replaceChildren();
  button.disabled = true;
 
@@ -391,6 +419,7 @@ async function loadAdminRequests(){
    card.className = "admin-item";
 
    const details = document.createElement("div");
+
    details.textContent =
     "Request ID: " + item.id +
     "\nUser ID: " + item.user_id +
@@ -409,11 +438,12 @@ async function loadAdminRequests(){
    const approve = document.createElement("button");
    approve.className = "approve";
    approve.textContent = "✅ Approve";
-   approve.onclick = ()=>processAdminRequest(item.id,"approve",approve,reject);
 
    const reject = document.createElement("button");
    reject.className = "reject";
    reject.textContent = "❌ Reject";
+
+   approve.onclick = ()=>processAdminRequest(item.id,"approve",approve,reject);
    reject.onclick = ()=>processAdminRequest(item.id,"reject",approve,reject);
 
    actions.append(approve,reject);
@@ -424,6 +454,7 @@ async function loadAdminRequests(){
  }catch(error){
   message.style.color = "#d32f2f";
   message.textContent = error.message || "Admin Request লোড হয়নি।";
+
  }finally{
   button.disabled = false;
  }
@@ -440,25 +471,28 @@ async function processAdminRequest(id,action,approve,reject){
  reject.disabled = true;
 
  const message = document.getElementById("adminMessage");
+
  message.style.color = "#c96c00";
  message.textContent = "Request প্রসেস হচ্ছে...";
 
  try{
-  const data = await adminCall({
+  await adminCall({
    action:action,
    withdrawal_id:id
   });
 
   message.style.color = "#168b37";
+
   message.textContent = action === "approve"
    ? "✅ Withdraw Approved হয়েছে।"
-   : "✅ Withdraw Rejected হয়েছে এবং টাকা ফেরত দেওয়া হয়েছে।";
+   : "✅ Withdraw Rejected হয়েছে।";
 
   await loadAdminRequests();
 
  }catch(error){
   message.style.color = "#d32f2f";
   message.textContent = error.message || "Request প্রসেস হয়নি।";
+
   approve.disabled = false;
   reject.disabled = false;
  }
