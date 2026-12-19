@@ -38,11 +38,23 @@ input,select{width:100%;padding:15px;border:1px solid #ccc;border-radius:12px;fo
 .status-box{background:#f5f5f5;border-radius:14px;padding:15px;margin-top:18px;line-height:1.8;overflow-wrap:anywhere}
 button:disabled{opacity:.6;cursor:not-allowed}
 .small{color:#777;font-size:14px;line-height:1.6}
-.admin-item{background:#fff4df;border-radius:15px;padding:16px;margin-top:14px;overflow-wrap:anywhere}
+.admin-item{background:#fff4df;border-radius:15px;padding:16px;margin-top:14px;overflow-wrap:anywhere;line-height:1.65;white-space:normal}
 .admin-action{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
 .approve{background:#168b37;color:white;border:0;padding:13px;border-radius:12px;font-weight:bold}
 .reject{background:#d32f2f;color:white;border:0;padding:13px;border-radius:12px;font-weight:bold}
 .refresh{background:#ff8500;color:white;border:0;padding:13px;border-radius:12px;margin-top:12px;width:100%;font-weight:bold}
+.admin-counts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:18px 0}
+.count-box{padding:14px 5px;text-align:center;border-radius:13px;font-weight:bold;line-height:1.7}
+.pending-count{background:#fff0ce;color:#a66300}
+.approved-count{background:#e0f5e6;color:#168b37}
+.rejected-count{background:#ffe5e5;color:#c62828}
+.admin-section{margin-top:22px}
+.admin-section-title{font-size:19px;font-weight:bold;margin-bottom:10px}
+.empty-list{background:#f5f5f5;border-radius:12px;padding:15px;color:#777;text-align:center}
+.status-tag{display:inline-block;padding:5px 11px;border-radius:20px;font-size:13px;font-weight:bold;margin-top:8px}
+.tag-pending{background:#fff0ce;color:#a66300}
+.tag-approved{background:#e0f5e6;color:#168b37}
+.tag-rejected{background:#ffe5e5;color:#c62828}
 </style>
 </head>
 
@@ -151,9 +163,38 @@ button:disabled{opacity:.6;cursor:not-allowed}
 <section class="card page" id="admin">
 <div class="title">🔐 Admin Withdraw Panel</div>
 <p class="small">Admin পরিচয় সার্ভারে যাচাই করা হবে।</p>
+
 <button class="refresh" id="refreshAdmin" onclick="loadAdminRequests()">🔄 Refresh Requests</button>
+
 <div class="message" id="adminMessage"></div>
-<div id="adminRequests"></div>
+
+<div id="adminCounts" class="admin-counts hidden">
+<div class="count-box pending-count">
+Pending<br><span id="pendingCount">0</span>
+</div>
+<div class="count-box approved-count">
+Approved<br><span id="approvedCount">0</span>
+</div>
+<div class="count-box rejected-count">
+Rejected<br><span id="rejectedCount">0</span>
+</div>
+</div>
+
+<div id="pendingSection" class="admin-section hidden">
+<div class="admin-section-title">🟠 Pending Requests</div>
+<div id="pendingRequests"></div>
+</div>
+
+<div id="approvedSection" class="admin-section hidden">
+<div class="admin-section-title">✅ Approved Requests</div>
+<div id="approvedRequests"></div>
+</div>
+
+<div id="rejectedSection" class="admin-section hidden">
+<div class="admin-section-title">❌ Rejected Requests</div>
+<div id="rejectedRequests"></div>
+</div>
+
 </section>
 
 <div class="footer">SMEarnBD © 2026</div>
@@ -358,6 +399,7 @@ async function submitWithdraw(){
 }
 
 // ADMIN PANEL
+
 function openAdmin(){
  showPage("admin");
  loadAdminRequests();
@@ -393,65 +435,129 @@ async function adminCall(body){
  return data;
 }
 
+function makeAdminCard(item,allowAction){
+ const card = document.createElement("div");
+ card.className = "admin-item";
+
+ const details = document.createElement("div");
+
+ details.textContent =
+  "Request ID: " + item.id +
+  "\nUser Name: " + (item.user_name || item.name || "নাম পাওয়া যায়নি") +
+  "\nUser ID: " + item.user_id +
+  "\nAmount: ৳" + item.amount +
+  "\nMethod: " + item.method +
+  "\nAccount: " + item.account_number +
+  "\nDate: " + item.created_at;
+
+ details.style.whiteSpace = "pre-line";
+ card.appendChild(details);
+
+ const status = String(item.status || "").toLowerCase();
+
+ const tag = document.createElement("div");
+ tag.className = "status-tag " +
+  (status === "pending" ? "tag-pending" :
+   status === "approved" ? "tag-approved" :
+   "tag-rejected");
+
+ tag.textContent = "Status: " + status;
+ card.appendChild(tag);
+
+ // Only pending requests get action buttons
+ if(allowAction && status === "pending"){
+  const actions = document.createElement("div");
+  actions.className = "admin-action";
+
+  const approve = document.createElement("button");
+  approve.className = "approve";
+  approve.textContent = "✅ Approve";
+
+  const reject = document.createElement("button");
+  reject.className = "reject";
+  reject.textContent = "❌ Reject";
+
+  approve.onclick = () =>
+   processAdminRequest(item.id,"approve",approve,reject);
+
+  reject.onclick = () =>
+   processAdminRequest(item.id,"reject",approve,reject);
+
+  actions.append(approve,reject);
+  card.appendChild(actions);
+ }
+
+ return card;
+}
+
+function renderGroup(containerId,items,allowAction){
+ const container = document.getElementById(containerId);
+ container.replaceChildren();
+
+ if(items.length === 0){
+  const empty = document.createElement("div");
+  empty.className = "empty-list";
+  empty.textContent = "এই বিভাগে কোনো Request নেই।";
+  container.appendChild(empty);
+  return;
+ }
+
+ items.forEach(item=>{
+  container.appendChild(makeAdminCard(item,allowAction));
+ });
+}
+
 async function loadAdminRequests(){
  const message = document.getElementById("adminMessage");
- const container = document.getElementById("adminRequests");
  const button = document.getElementById("refreshAdmin");
+
+ const counts = document.getElementById("adminCounts");
 
  message.style.color = "#c96c00";
  message.textContent = "Request লোড হচ্ছে...";
-
- container.replaceChildren();
  button.disabled = true;
 
  try{
   const data = await adminCall({action:"list"});
 
-  // Edge Function returns "requests", not "withdrawals"
-  const requests = Array.isArray(data.requests) ? data.requests : [];
+  if(data.success !== true || !Array.isArray(data.requests)){
+   throw new Error("সঠিক Request তালিকা পাওয়া যায়নি।");
+  }
+
+  const requests = data.requests;
+
+  const pending = requests.filter(r=>
+   String(r.status).toLowerCase() === "pending"
+  );
+
+  const approved = requests.filter(r=>
+   String(r.status).toLowerCase() === "approved"
+  );
+
+  const rejected = requests.filter(r=>
+   String(r.status).toLowerCase() === "rejected"
+  );
+
+  document.getElementById("pendingCount").textContent = pending.length;
+  document.getElementById("approvedCount").textContent = approved.length;
+  document.getElementById("rejectedCount").textContent = rejected.length;
+
+  counts.classList.remove("hidden");
+
+  document.getElementById("pendingSection").classList.remove("hidden");
+  document.getElementById("approvedSection").classList.remove("hidden");
+  document.getElementById("rejectedSection").classList.remove("hidden");
+
+  renderGroup("pendingRequests",pending,true);
+  renderGroup("approvedRequests",approved,false);
+  renderGroup("rejectedRequests",rejected,false);
 
   message.style.color = "#168b37";
-  message.textContent = requests.length
-   ? "মোট Pending Request: " + requests.length
-   : "কোনো Pending Withdraw Request নেই।";
-
-  requests.forEach(item=>{
-   const card = document.createElement("div");
-   card.className = "admin-item";
-
-   const details = document.createElement("div");
-
-   details.textContent =
-    "Request ID: " + item.id +
-    "\nUser Name: " + (item.user_name || item.name || "নাম পাওয়া যায়নি") +
-    "\nUser ID: " + item.user_id +
-    "\nAmount: ৳" + item.amount +
-    "\nMethod: " + item.method +
-    "\nAccount: " + item.account_number +
-    "\nStatus: " + item.status +
-    "\nDate: " + item.created_at;
-
-   details.style.whiteSpace = "pre-line";
-   card.appendChild(details);
-
-   const actions = document.createElement("div");
-   actions.className = "admin-action";
-
-   const approve = document.createElement("button");
-   approve.className = "approve";
-   approve.textContent = "✅ Approve";
-
-   const reject = document.createElement("button");
-   reject.className = "reject";
-   reject.textContent = "❌ Reject";
-
-   approve.onclick = ()=>processAdminRequest(item.id,"approve",approve,reject);
-   reject.onclick = ()=>processAdminRequest(item.id,"reject",approve,reject);
-
-   actions.append(approve,reject);
-   card.appendChild(actions);
-   container.appendChild(card);
-  });
+  message.textContent =
+   "মোট Request: " + requests.length +
+   " | Pending: " + pending.length +
+   " | Approved: " + approved.length +
+   " | Rejected: " + rejected.length;
 
  }catch(error){
   message.style.color = "#d32f2f";
@@ -478,13 +584,16 @@ async function processAdminRequest(id,action,approve,reject){
  message.textContent = "Request প্রসেস হচ্ছে...";
 
  try{
-  await adminCall({
+  const result = await adminCall({
    action:action,
    withdrawal_id:id
   });
 
-  message.style.color = "#168b37";
+  if(result.success !== true){
+   throw new Error(result.error || "Request প্রসেস হয়নি।");
+  }
 
+  message.style.color = "#168b37";
   message.textContent = action === "approve"
    ? "✅ Withdraw Approved হয়েছে।"
    : "✅ Withdraw Rejected হয়েছে।";
