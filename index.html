@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="bn">
 <head>
@@ -7,7 +6,7 @@
 <title>SMEarnBDbot</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-
+<script src="https://libtl.com/sdk.js" data-zone="12548682" data-sdk="show_12548682"></script>
 <style>
 *{box-sizing:border-box}
 body{margin:0;font-family:Arial,sans-serif;background:#fff1d7;color:#333}
@@ -51,13 +50,13 @@ input,select{width:100%;padding:15px;border:1px solid #ccc;border-radius:12px;fo
 .tag-pending{background:#fff0ce;color:#a66300}
 .tag-approved{background:#e0f5e6;color:#168b37}
 .tag-rejected{background:#ffe5e5;color:#c62828}
+.ad-box{background:#fff4df;border:1px solid #ffd18a;border-radius:16px;padding:17px;margin-top:14px;line-height:1.6}
+.ad-button{width:100%;padding:16px;border:0;border-radius:15px;background:#ff8500;color:#fff;font-size:17px;font-weight:bold;margin-top:14px}
 button:disabled{opacity:.6}
 </style>
 </head>
-
 <body>
 <div class="wrap">
-
 <section class="hero">
 <h1>🟠 SMEarnBDbot</h1>
 <div class="sub">Telegram Earning Platform</div>
@@ -97,7 +96,12 @@ button:disabled{opacity:.6}
 
 <section class="card page" id="tasks">
 <div class="title">📋 Daily Tasks</div>
-<p>Daily Tasks এখনো চালু করা হয়নি।</p>
+<div class="ad-box">
+<b>🎬 Monetag Rewarded Interstitial</b><br>
+প্রতি সফলভাবে যাচাইকৃত বিজ্ঞাপনের পুরস্কার ৳০.৫০। বিজ্ঞাপন দেখা শেষ হলেই সঙ্গে সঙ্গে টাকা যোগ হবে না; Monetag-এর সার্ভার যাচাই সম্পন্ন হলে ব্যালেন্স আপডেট হবে।
+<button class="ad-button" id="watchAdButton" onclick="watchRewardedAd()">▶ বিজ্ঞাপন দেখুন</button>
+<div id="adMessage" class="message"></div>
+</div>
 </section>
 
 <section class="card page" id="referral">
@@ -112,95 +116,62 @@ button:disabled{opacity:.6}
 
 <section class="card page" id="withdraw">
 <div class="title">💸 Withdraw</div>
-<div class="withdraw-info">
-<b>Withdraw নিয়ম:</b><br>
-সর্বনিম্ন Withdraw: ৳১০০<br>
-পেমেন্ট মাধ্যম: bKash, Nagad ও Rocket
-</div>
-
+<div class="withdraw-info"><b>Withdraw নিয়ম:</b><br>সর্বনিম্ন Withdraw: ৳১০০<br>পেমেন্ট মাধ্যম: bKash, Nagad ও Rocket</div>
 <label class="field-label">💰 টাকার পরিমাণ</label>
 <input type="number" id="withdrawAmount" min="100" step="1" placeholder="টাকার পরিমাণ লিখুন">
-
 <label class="field-label">💳 পেমেন্ট মাধ্যম</label>
 <select id="withdrawMethod">
 <option value="">পেমেন্ট মাধ্যম নির্বাচন করুন</option>
-<option value="bKash">bKash</option>
-<option value="Nagad">Nagad</option>
-<option value="Rocket">Rocket</option>
+<option value="bKash">bKash</option><option value="Nagad">Nagad</option><option value="Rocket">Rocket</option>
 </select>
-
 <label class="field-label">📱 পেমেন্ট নম্বর</label>
 <input type="tel" id="withdrawAccount" placeholder="আপনার পেমেন্ট নম্বর">
-
 <button class="copy-btn" id="withdrawButton" onclick="submitWithdraw()">💸 Withdraw আবেদন করুন</button>
 <div class="message" id="withdrawMessage"></div>
-<div class="status-box">
-<b>📋 আবেদনের অবস্থা</b>
-<p id="withdrawStatus">এখনো কোনো নতুন আবেদন করা হয়নি।</p>
-</div>
+<div class="status-box"><b>📋 আবেদনের অবস্থা</b><p id="withdrawStatus">এখনো কোনো নতুন আবেদন করা হয়নি।</p></div>
 </section>
 
 <section class="card page" id="history">
 <div class="title">📜 My Withdraw History</div>
 <p class="small">এখানে শুধু আপনার নিজের Withdraw আবেদন দেখা যাবে।</p>
 <button class="refresh" id="historyRefresh" onclick="loadMyHistory()">🔄 Refresh History</button>
-<div id="historyMessage" class="message"></div>
-<div id="historyList"></div>
+<div id="historyMessage" class="message"></div><div id="historyList"></div>
 </section>
 
 <section class="card page" id="profile">
 <div class="title">👤 My Profile</div>
-<p>Name: <span id="profileName">User</span></p>
-<p>User ID: <span id="profileId">Loading...</span></p>
+<p>Name: <span id="profileName">User</span></p><p>User ID: <span id="profileId">Loading...</span></p>
 </section>
 
-<section class="card page" id="bonus">
-<div class="title">🎁 Bonus</div>
-<p>Bonus সেকশন শিগগিরই চালু হবে।</p>
-</section>
+<section class="card page" id="bonus"><div class="title">🎁 Bonus</div><p>Bonus সেকশন শিগগিরই চালু হবে।</p></section>
 
 <section class="card page" id="admin">
 <div class="title">🔐 Admin Withdraw Panel</div>
 <p class="small">Admin পরিচয় সার্ভারে যাচাই করা হবে।</p>
 <button class="refresh" id="refreshAdmin" onclick="loadAdminRequests()">🔄 Refresh Requests</button>
 <div id="adminMessage" class="message"></div>
-
 <div id="adminCounts" class="admin-counts hidden">
 <div class="count-box pending-count">Pending<br><span id="pendingCount">0</span></div>
 <div class="count-box approved-count">Approved<br><span id="approvedCount">0</span></div>
 <div class="count-box rejected-count">Rejected<br><span id="rejectedCount">0</span></div>
 </div>
-
-<div class="admin-section">
-<div class="admin-section-title">🟠 Pending Requests</div>
-<div id="pendingRequests"></div>
-</div>
-<div class="admin-section">
-<div class="admin-section-title">✅ Approved Requests</div>
-<div id="approvedRequests"></div>
-</div>
-<div class="admin-section">
-<div class="admin-section-title">❌ Rejected Requests</div>
-<div id="rejectedRequests"></div>
-</div>
+<div class="admin-section"><div class="admin-section-title">🟠 Pending Requests</div><div id="pendingRequests"></div></div>
+<div class="admin-section"><div class="admin-section-title">✅ Approved Requests</div><div id="approvedRequests"></div></div>
+<div class="admin-section"><div class="admin-section-title">❌ Rejected Requests</div><div id="rejectedRequests"></div></div>
 </section>
-
 <div class="footer">SMEarnBD © 2026</div>
 </div>
 
 <script>
 const SUPABASE_URL = "https://feemtekgtrwmtbxqvxem.supabase.co";
 const SUPABASE_KEY = "sb_publishable_DQ1nB2ldI0o8j6OAmzvXGg_Nm0kMzd1";
-
 const db = window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 const tg = window.Telegram?.WebApp || null;
-
 if(tg){tg.ready();tg.expand();}
 
 const user = tg?.initDataUnsafe?.user || {};
 const userId = user.id ? String(user.id) : "";
 const fullName = ((user.first_name || "User")+" "+(user.last_name || "")).trim();
-
 document.getElementById("name").textContent=fullName;
 document.getElementById("userId").textContent=userId || "Telegram থেকে খুলুন";
 document.getElementById("profileName").textContent=fullName;
@@ -210,7 +181,6 @@ const botUsername="SMEarnBDbot";
 const startParam=tg?.initDataUnsafe?.start_param || "";
 let referrerId=startParam.startsWith("ref_")?startParam.substring(4):null;
 if(referrerId===userId)referrerId=null;
-
 const referralLink="https://t.me/"+botUsername+"?start=ref_"+(userId || "demo");
 document.getElementById("refLink").textContent=referralLink;
 document.getElementById("manualLink").value=referralLink;
@@ -220,282 +190,154 @@ function showPage(name){
  const page=document.getElementById(name);
  if(page){page.classList.add("active");page.scrollIntoView({behavior:"smooth",block:"start"});}
 }
-
 async function copyReferral(){
  const msg=document.getElementById("copyMessage");
- try{
-  await navigator.clipboard.writeText(referralLink);
-  msg.style.color="#168b37";
-  msg.textContent="✅ Referral Link কপি হয়েছে!";
- }catch(e){
-  const input=document.getElementById("manualLink");
-  input.classList.remove("hidden");
-  input.focus();input.select();
-  msg.textContent="লিংকটি Select All করে Copy করুন।";
- }
+ try{await navigator.clipboard.writeText(referralLink);msg.style.color="#168b37";msg.textContent="✅ Referral Link কপি হয়েছে!";}
+ catch(e){const input=document.getElementById("manualLink");input.classList.remove("hidden");input.focus();input.select();msg.textContent="লিংকটি Select All করে Copy করুন।";}
 }
-
 function updateBalance(amount){
  const n=Number(amount);
  if(Number.isFinite(n)&&n>=0)document.getElementById("balance").textContent=n.toFixed(2);
 }
-
 async function connectUser(){
  const status=document.getElementById("connectionStatus");
- if(!userId || !tg?.initData){
-  status.textContent="Telegram Mini App থেকে অ্যাপ খুলুন।";return;
- }
+ if(!userId || !tg?.initData){status.textContent="Telegram Mini App থেকে অ্যাপ খুলুন।";return;}
  try{
-  const {data,error}=await db.functions.invoke("hyper-responder",{
-   body:{
-    user_id:Number(userId),
-    name:fullName,
-    referred_by:referrerId?Number(referrerId):null,
-    init_data:tg.initData
-   }
-  });
-  if(error)throw error;
-  if(data?.error)throw new Error(data.error);
-  status.style.color="#168b37";
-  status.textContent="✅ Supabase সংযোগ সফল হয়েছে!";
+  const {data,error}=await db.functions.invoke("hyper-responder",{body:{user_id:Number(userId),name:fullName,referred_by:referrerId?Number(referrerId):null,init_data:tg.initData}});
+  if(error)throw error;if(data?.error)throw new Error(data.error);
+  status.style.color="#168b37";status.textContent="✅ Supabase সংযোগ সফল হয়েছে!";
   if(data?.profile?.balance!==undefined)updateBalance(data.profile.balance);
   else if(data?.balance!==undefined)updateBalance(data.balance);
+ }catch(e){console.error(e);status.style.color="#d32f2f";status.textContent="Supabase সংযোগ সমস্যা হয়েছে।";}
+}
+
+/* Monetag ad display only.
+   Never add money in the browser. A verified Monetag server postback
+   must credit the user's balance in the database. */
+let adInProgress=false;
+async function watchRewardedAd(){
+ const button=document.getElementById("watchAdButton");
+ const msg=document.getElementById("adMessage");
+ msg.textContent="";
+ if(!userId||!tg?.initData){msg.style.color="#d32f2f";msg.textContent="Telegram Mini App থেকে অ্যাপ খুলুন।";return;}
+ if(adInProgress)return;
+ if(typeof window.show_12548682!=="function"){
+  msg.style.color="#d32f2f";msg.textContent="Monetag SDK লোড হয়নি। পেজ Refresh করে আবার চেষ্টা করুন।";return;
+ }
+ adInProgress=true;button.disabled=true;button.textContent="বিজ্ঞাপন লোড হচ্ছে...";
+ try{
+  await window.show_12548682();
+  msg.style.color="#a66300";
+  msg.textContent="বিজ্ঞাপন দেখা শেষ হয়েছে। Monetag-এর সার্ভার যাচাইয়ের অপেক্ষায় থাকুন; যাচাই ছাড়া কোনো টাকা যোগ হবে না।";
+  await connectUser();
  }catch(e){
-  console.error(e);
-  status.style.color="#d32f2f";
-  status.textContent="Supabase সংযোগ সমস্যা হয়েছে।";
+  console.error(e);msg.style.color="#d32f2f";
+  msg.textContent="বিজ্ঞাপন সম্পন্ন হয়নি বা বন্ধ হয়েছে। কোনো রিওয়ার্ড যোগ করা হয়নি।";
+ }finally{
+  adInProgress=false;button.disabled=false;button.textContent="▶ বিজ্ঞাপন দেখুন";
  }
 }
 
 async function submitWithdraw(){
- const button=document.getElementById("withdrawButton");
- const msg=document.getElementById("withdrawMessage");
+ const button=document.getElementById("withdrawButton"),msg=document.getElementById("withdrawMessage");
  const amount=Number(document.getElementById("withdrawAmount").value);
  const method=document.getElementById("withdrawMethod").value;
  const account=document.getElementById("withdrawAccount").value.trim();
-
  msg.textContent="";
- if(!userId || !tg?.initData){msg.textContent="Telegram থেকে অ্যাপ খুলুন।";return;}
+ if(!userId||!tg?.initData){msg.textContent="Telegram থেকে অ্যাপ খুলুন।";return;}
  if(!Number.isSafeInteger(amount)||amount<100){msg.textContent="সর্বনিম্ন ৳১০০ পূর্ণ সংখ্যা লিখুন।";return;}
  if(!["bKash","Nagad","Rocket"].includes(method)){msg.textContent="পেমেন্ট মাধ্যম নির্বাচন করুন।";return;}
  if(account.length<8||account.length>100){msg.textContent="সঠিক পেমেন্ট নম্বর লিখুন।";return;}
-
- button.disabled=true;
- button.textContent="আবেদন পাঠানো হচ্ছে...";
-
+ button.disabled=true;button.textContent="আবেদন পাঠানো হচ্ছে...";
  try{
-  const {data,error}=await db.functions.invoke("bright-function",{
-   body:{init_data:tg.initData,amount,method,account_number:account}
-  });
-  if(error)throw error;
-  if(!data?.success)throw new Error(data?.error||"আবেদন সফল হয়নি।");
-  msg.style.color="#168b37";
-  msg.textContent="✅ Withdraw আবেদন সফল হয়েছে!";
+  const {data,error}=await db.functions.invoke("bright-function",{body:{init_data:tg.initData,amount,method,account_number:account}});
+  if(error)throw error;if(!data?.success)throw new Error(data?.error||"আবেদন সফল হয়নি।");
+  msg.style.color="#168b37";msg.textContent="✅ Withdraw আবেদন সফল হয়েছে!";
   document.getElementById("withdrawStatus").textContent="আবেদনের অবস্থা: "+(data.status||"pending");
   if(data.balance!==undefined)updateBalance(data.balance);
-  document.getElementById("withdrawAmount").value="";
-  document.getElementById("withdrawMethod").value="";
-  document.getElementById("withdrawAccount").value="";
- }catch(e){
-  msg.style.color="#d32f2f";
-  msg.textContent=e.message||"আবেদন সফল হয়নি।";
- }finally{
-  button.disabled=false;
-  button.textContent="💸 Withdraw আবেদন করুন";
- }
+  document.getElementById("withdrawAmount").value="";document.getElementById("withdrawMethod").value="";document.getElementById("withdrawAccount").value="";
+ }catch(e){msg.style.color="#d32f2f";msg.textContent=e.message||"আবেদন সফল হয়নি।";}
+ finally{button.disabled=false;button.textContent="💸 Withdraw আবেদন করুন";}
 }
 
-// USER WITHDRAW HISTORY
-
-function openHistory(){
- showPage("history");
- loadMyHistory();
-}
-
+/* USER WITHDRAW HISTORY */
+function openHistory(){showPage("history");loadMyHistory();}
 async function loadMyHistory(){
- const msg=document.getElementById("historyMessage");
- const list=document.getElementById("historyList");
- const button=document.getElementById("historyRefresh");
-
- if(!userId||!tg?.initData){
-  msg.textContent="Telegram Mini App থেকে অ্যাপ খুলুন।";return;
- }
-
- button.disabled=true;
- msg.textContent="History লোড হচ্ছে...";
- list.replaceChildren();
-
+ const msg=document.getElementById("historyMessage"),list=document.getElementById("historyList"),button=document.getElementById("historyRefresh");
+ if(!userId||!tg?.initData){msg.textContent="Telegram Mini App থেকে অ্যাপ খুলুন।";return;}
+ button.disabled=true;msg.textContent="History লোড হচ্ছে...";list.replaceChildren();
  try{
-  const {data,error}=await db.functions.invoke("user-withdrawal-history",{
-   body:{initData:tg.initData}
-  });
-
-  if(error){
-   let reason=error.message;
-   try{
-    if(error.context){
-     const result=await error.context.json();
-     reason=result.error||reason;
-    }
-   }catch(e){}
-   throw new Error(reason);
-  }
-
+  const {data,error}=await db.functions.invoke("user-withdrawal-history",{body:{initData:tg.initData}});
+  if(error){let reason=error.message;try{if(error.context){const result=await error.context.json();reason=result.error||reason;}}catch(e){}throw new Error(reason);}
   if(!data?.success)throw new Error(data?.error||"History পাওয়া যায়নি।");
-
   const records=data.requests||[];
-
-  if(records.length===0){
-   msg.textContent="আপনার কোনো Withdraw History নেই।";
-   return;
-  }
-
-  msg.style.color="#168b37";
-  msg.textContent="মোট আবেদন: "+records.length;
-
+  if(records.length===0){msg.textContent="আপনার কোনো Withdraw History নেই।";return;}
+  msg.style.color="#168b37";msg.textContent="মোট আবেদন: "+records.length;
   records.forEach(item=>{
-   const card=document.createElement("div");
-   card.className="history-item";
-
-   const details=document.createElement("div");
-   details.style.whiteSpace="pre-line";
-   details.textContent=
-    "Request ID: "+item.id+
-    "\nAmount: ৳"+item.amount+
-    "\nMethod: "+item.method+
-    "\nAccount: "+item.account_number+
-    "\nDate: "+item.created_at;
-
+   const card=document.createElement("div");card.className="history-item";
+   const details=document.createElement("div");details.style.whiteSpace="pre-line";
+   details.textContent="Request ID: "+item.id+"\nAmount: ৳"+item.amount+"\nMethod: "+item.method+"\nAccount: "+item.account_number+"\nDate: "+item.created_at;
    card.appendChild(details);
-
-   const status=String(item.status||"").toLowerCase();
-   const tag=document.createElement("span");
-   tag.className="status-tag "+
-    (status==="pending"?"tag-pending":
-     status==="approved"?"tag-approved":"tag-rejected");
-   tag.textContent="Status: "+status;
-   card.appendChild(tag);
-   list.appendChild(card);
+   const status=String(item.status||"").toLowerCase(),tag=document.createElement("span");
+   tag.className="status-tag "+(status==="pending"?"tag-pending":status==="approved"?"tag-approved":"tag-rejected");
+   tag.textContent="Status: "+status;card.appendChild(tag);list.appendChild(card);
   });
-
- }catch(e){
-  console.error(e);
-  msg.style.color="#d32f2f";
-  msg.textContent=e.message||"History লোড হয়নি।";
- }finally{
-  button.disabled=false;
- }
+ }catch(e){console.error(e);msg.style.color="#d32f2f";msg.textContent=e.message||"History লোড হয়নি।";}
+ finally{button.disabled=false;}
 }
 
-// ADMIN PANEL
-
-function openAdmin(){
- showPage("admin");
- loadAdminRequests();
-}
-
+/* ADMIN PANEL */
+function openAdmin(){showPage("admin");loadAdminRequests();}
 async function adminCall(body){
  if(!tg?.initData)throw new Error("Telegram Mini App থেকে খুলুন।");
- const {data,error}=await db.functions.invoke("admin-withdrawal",{
-  body:{...body,initData:tg.initData}
- });
- if(error)throw error;
- if(data?.error)throw new Error(data.error);
- return data;
+ const {data,error}=await db.functions.invoke("admin-withdrawal",{body:{...body,initData:tg.initData}});
+ if(error)throw error;if(data?.error)throw new Error(data.error);return data;
 }
-
 function makeAdminCard(item,allowAction){
- const card=document.createElement("div");
- card.className="admin-item";
- const details=document.createElement("div");
- details.style.whiteSpace="pre-line";
- details.textContent=
-  "Request ID: "+item.id+
-  "\nUser Name: "+(item.user_name||item.name||"নাম পাওয়া যায়নি")+
-  "\nUser ID: "+item.user_id+
-  "\nAmount: ৳"+item.amount+
-  "\nMethod: "+item.method+
-  "\nAccount: "+item.account_number+
-  "\nDate: "+item.created_at;
+ const card=document.createElement("div");card.className="admin-item";
+ const details=document.createElement("div");details.style.whiteSpace="pre-line";
+ details.textContent="Request ID: "+item.id+"\nUser Name: "+(item.user_name||item.name||"নাম পাওয়া যায়নি")+"\nUser ID: "+item.user_id+"\nAmount: ৳"+item.amount+"\nMethod: "+item.method+"\nAccount: "+item.account_number+"\nDate: "+item.created_at;
  card.appendChild(details);
-
- const status=String(item.status||"").toLowerCase();
- const tag=document.createElement("span");
+ const status=String(item.status||"").toLowerCase(),tag=document.createElement("span");
  tag.className="status-tag "+(status==="pending"?"tag-pending":status==="approved"?"tag-approved":"tag-rejected");
- tag.textContent="Status: "+status;
- card.appendChild(tag);
-
+ tag.textContent="Status: "+status;card.appendChild(tag);
  if(allowAction&&status==="pending"){
-  const actions=document.createElement("div");
-  actions.className="admin-action";
-  const a=document.createElement("button");
-  const r=document.createElement("button");
-  a.className="approve";r.className="reject";
-  a.textContent="✅ Approve";r.textContent="❌ Reject";
-  a.onclick=()=>processAdminRequest(item.id,"approve",a,r);
-  r.onclick=()=>processAdminRequest(item.id,"reject",a,r);
+  const actions=document.createElement("div");actions.className="admin-action";
+  const a=document.createElement("button"),r=document.createElement("button");
+  a.className="approve";r.className="reject";a.textContent="✅ Approve";r.textContent="❌ Reject";
+  a.onclick=()=>processAdminRequest(item.id,"approve",a,r);r.onclick=()=>processAdminRequest(item.id,"reject",a,r);
   actions.append(a,r);card.appendChild(actions);
  }
  return card;
 }
-
 function renderGroup(id,items,allow){
- const box=document.getElementById(id);
- box.replaceChildren();
- if(!items.length){
-  const empty=document.createElement("div");
-  empty.className="empty-list";
-  empty.textContent="কোনো Request নেই।";
-  box.appendChild(empty);return;
- }
+ const box=document.getElementById(id);box.replaceChildren();
+ if(!items.length){const empty=document.createElement("div");empty.className="empty-list";empty.textContent="কোনো Request নেই।";box.appendChild(empty);return;}
  items.forEach(item=>box.appendChild(makeAdminCard(item,allow)));
 }
-
 async function loadAdminRequests(){
- const msg=document.getElementById("adminMessage");
- const button=document.getElementById("refreshAdmin");
- msg.textContent="Request লোড হচ্ছে...";
- button.disabled=true;
+ const msg=document.getElementById("adminMessage"),button=document.getElementById("refreshAdmin");
+ msg.textContent="Request লোড হচ্ছে...";button.disabled=true;
  try{
   const data=await adminCall({action:"list"});
   if(!data.success||!Array.isArray(data.requests))throw new Error("Request তালিকা পাওয়া যায়নি।");
-
-  const all=data.requests;
-  const p=all.filter(x=>String(x.status).toLowerCase()==="pending");
-  const a=all.filter(x=>String(x.status).toLowerCase()==="approved");
-  const r=all.filter(x=>String(x.status).toLowerCase()==="rejected");
-
-  document.getElementById("pendingCount").textContent=p.length;
-  document.getElementById("approvedCount").textContent=a.length;
-  document.getElementById("rejectedCount").textContent=r.length;
+  const all=data.requests,p=all.filter(x=>String(x.status).toLowerCase()==="pending"),a=all.filter(x=>String(x.status).toLowerCase()==="approved"),r=all.filter(x=>String(x.status).toLowerCase()==="rejected");
+  document.getElementById("pendingCount").textContent=p.length;document.getElementById("approvedCount").textContent=a.length;document.getElementById("rejectedCount").textContent=r.length;
   document.getElementById("adminCounts").classList.remove("hidden");
-
-  renderGroup("pendingRequests",p,true);
-  renderGroup("approvedRequests",a,false);
-  renderGroup("rejectedRequests",r,false);
-
-  msg.style.color="#168b37";
-  msg.textContent="মোট: "+all.length+" | Pending: "+p.length+" | Approved: "+a.length+" | Rejected: "+r.length;
- }catch(e){
-  msg.style.color="#d32f2f";msg.textContent=e.message||"লোড হয়নি।";
- }finally{button.disabled=false;}
+  renderGroup("pendingRequests",p,true);renderGroup("approvedRequests",a,false);renderGroup("rejectedRequests",r,false);
+  msg.style.color="#168b37";msg.textContent="মোট: "+all.length+" | Pending: "+p.length+" | Approved: "+a.length+" | Rejected: "+r.length;
+ }catch(e){msg.style.color="#d32f2f";msg.textContent=e.message||"লোড হয়নি।";}
+ finally{button.disabled=false;}
 }
-
 async function processAdminRequest(id,action,a,r){
  if(!confirm(action==="approve"?"Approve করবেন?":"Reject করে টাকা ফেরত দেবেন?"))return;
- a.disabled=true;r.disabled=true;
- const msg=document.getElementById("adminMessage");
+ a.disabled=true;r.disabled=true;const msg=document.getElementById("adminMessage");
  try{
   const result=await adminCall({action,withdrawal_id:id});
   if(!result.success)throw new Error(result.error||"প্রসেস হয়নি।");
-  msg.textContent="✅ কাজ সফল হয়েছে।";
-  await loadAdminRequests();
- }catch(e){
-  msg.style.color="#d32f2f";msg.textContent=e.message;
-  a.disabled=false;r.disabled=false;
- }
+  msg.textContent="✅ কাজ সফল হয়েছে।";await loadAdminRequests();
+ }catch(e){msg.style.color="#d32f2f";msg.textContent=e.message;a.disabled=false;r.disabled=false;}
 }
-
 if(window.supabase)connectUser();
 else document.getElementById("connectionStatus").textContent="Supabase Library লোড হয়নি।";
 </script>
