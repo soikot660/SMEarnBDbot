@@ -211,9 +211,8 @@ async function connectUser(){
  }catch(e){console.error(e);status.style.color="#d32f2f";status.textContent="Supabase সংযোগ সমস্যা হয়েছে।";}
 }
 
-/* Monetag ad display only.
-   Never add money in the browser. A verified Monetag server postback
-   must credit the user's balance in the database. */
+/* Monetag: unique ymid per ad display.
+   Balance is credited only by the verified server postback. */
 let adInProgress=false;
 async function watchRewardedAd(){
  const button=document.getElementById("watchAdButton");
@@ -226,7 +225,8 @@ async function watchRewardedAd(){
  }
  adInProgress=true;button.disabled=true;button.textContent="বিজ্ঞাপন লোড হচ্ছে...";
  try{
-  await window.show_12548682();
+  const ymid="u"+userId+"_"+Date.now()+"_"+Math.random().toString(36).slice(2,10);
+  await window.show_12548682({ymid:ymid,requestVar:"daily_task"});
   msg.style.color="#a66300";
   msg.textContent="বিজ্ঞাপন দেখা শেষ হয়েছে। Monetag-এর সার্ভার যাচাইয়ের অপেক্ষায় থাকুন; যাচাই ছাড়া কোনো টাকা যোগ হবে না।";
   await connectUser();
